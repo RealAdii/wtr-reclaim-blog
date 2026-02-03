@@ -268,6 +268,25 @@
             color: var(--text-dim);
             margin: 0;
         }
+        .video-section {
+            margin: 32px 0;
+        }
+        .video-container {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .video-container video {
+            width: 100%;
+            display: block;
+        }
+        .video-caption {
+            padding: 16px 20px;
+            font-size: 14px;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border);
+        }
         @media (max-width: 1000px) {
             .sidebar { display: none; }
             .main { padding: 32px 24px; max-width: 100%; }
@@ -288,6 +307,23 @@
                 <p>See the Reclaim Protocol in action with our music discovery showcase. Users can verify their Kaggle profile with zero-knowledge proofs embedded directly in the page.</p>
                 <a href="https://realadii.github.io/soundgraph-music-discovery/" target="_blank" class="demo-btn">View Live Demo →</a>
             </div>
+
+            <h2 id="demo-video">Demo Video</h2>
+            <p>Watch the Reclaim Protocol verification flow in action:</p>
+
+            <div class="video-section">
+                <div class="video-container">
+                    <video controls playsinline>
+                        <source src="demo-video.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-caption">
+                        Reclaim Protocol ZK verification demo — embedded iframe flow
+                    </div>
+                </div>
+            </div>
+
+            <hr>
 
             <h2 id="test-creds">Test Credentials</h2>
             <p>Use these credentials to test the demo if you don't have your own Reclaim app set up:</p>
@@ -442,6 +478,7 @@
         <aside class="sidebar">
             <div class="sidebar-title">On this page</div>
             <ul class="sidebar-nav">
+                <li><a href="#demo-video">Demo Video</a></li>
                 <li><a href="#test-creds">Test Credentials</a></li>
                 <li><a href="#customization">Fully Customizable</a></li>
                 <li><a href="#quickstart">Quickstart</a></li>
