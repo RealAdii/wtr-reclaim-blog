@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reclaim Protocol Integration | WTR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #131313;
+            --bg-sidebar: #1a1a1a;
+            --bg-code: #1e1e1e;
+            --text: #e0e0e0;
+            --text-dim: #888;
+            --text-muted: #666;
+            --accent: #fff;
+            --link: #e0e0e0;
+            --border: #2a2a2a;
+            --code-pink: #f472b6;
+            --code-purple: #c084fc;
+            --code-green: #6ee7b7;
+            --code-blue: #60a5fa;
+            --code-cyan: #22d3ee;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+        .layout {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        .main {
+            flex: 1;
+            max-width: 800px;
+            padding: 48px 64px 80px;
+        }
+        .sidebar {
+            width: 280px;
+            padding: 48px 24px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            border-left: 1px solid var(--border);
+        }
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-title::before {
+            content: '';
+            width: 16px;
+            height: 2px;
+            background: var(--text-muted);
+        }
+        .sidebar-nav {
+            list-style: none;
+            border-left: 1px solid var(--border);
+            padding-left: 16px;
+        }
+        .sidebar-nav li {
+            margin-bottom: 8px;
+        }
+        .sidebar-nav a {
+            font-size: 13px;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        .sidebar-nav a:hover {
+            color: var(--text);
+        }
+        .sidebar-nav a.active {
+            color: var(--accent);
+        }
+        .sidebar-nav .sub {
+            padding-left: 12px;
+            margin-top: 8px;
+        }
+        .sidebar-nav .sub a {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-dim);
+            margin-bottom: 48px;
+        }
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: 56px;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: 40px;
+            margin-bottom: 12px;
+        }
+        p {
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        pre {
+            background: var(--bg-code);
+            border-radius: 8px;
+            padding: 20px 24px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-code);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--code-pink);
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: var(--text);
+        }
+        .kw { color: var(--code-purple); }
+        .str { color: var(--code-green); }
+        .fn { color: var(--code-blue); }
+        .cn { color: var(--code-pink); }
+        .cm { color: var(--text-muted); }
+        ul {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+        li {
+            margin-bottom: 12px;
+        }
+        a {
+            color: var(--link);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        a:hover {
+            color: #fff;
+        }
+        .note {
+            background: rgba(96, 165, 250, 0.1);
+            border-left: 3px solid var(--code-blue);
+            padding: 16px 20px;
+            margin: 24px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .note p {
+            margin: 0;
+            font-size: 14px;
+        }
+        .note.success {
+            background: rgba(110, 231, 183, 0.1);
+            border-left-color: var(--code-green);
+        }
+        .note.highlight {
+            background: rgba(192, 132, 252, 0.1);
+            border-left-color: var(--code-purple);
+        }
+        hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 48px 0;
+        }
+        .demo-card {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1), rgba(192, 132, 252, 0.1));
+            border: 1px solid var(--code-purple);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 32px 0;
+        }
+        .demo-card h3 {
+            margin-top: 0;
+            color: var(--code-cyan);
+        }
+        .demo-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--code-blue), var(--code-purple));
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 16px;
+            transition: all 0.2s;
+        }
+        .demo-btn:hover {
+            color: #000;
+            box-shadow: 0 0 20px rgba(192, 132, 252, 0.5);
+            transform: translateY(-2px);
+        }
+        .creds-box {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .creds-box p {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .creds-box code {
+            display: block;
+            margin: 4px 0;
+            padding: 8px 12px;
+            background: var(--bg);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+        .feature-item {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .feature-item h4 {
+            color: var(--code-cyan);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .feature-item p {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin: 0;
+        }
+        @media (max-width: 1000px) {
+            .sidebar { display: none; }
+            .main { padding: 32px 24px; max-width: 100%; }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <main class="main">
+            <div class="breadcrumb">WTR · Reclaim Protocol</div>
+
+            <h1>ZK-Verified Data Import</h1>
+            <p class="subtitle">Integrate Reclaim Protocol for cryptographic proof generation in your application</p>
+
+            <div class="demo-card">
+                <h3>Live Demo: SoundGraph</h3>
+                <p>See the Reclaim Protocol in action with our music discovery showcase. Users can verify their Kaggle profile with zero-knowledge proofs embedded directly in the page.</p>
+                <a href="https://realadii.github.io/soundgraph-music-discovery/" target="_blank" class="demo-btn">View Live Demo →</a>
+            </div>
+
+            <h2 id="test-creds">Test Credentials</h2>
+            <p>Use these credentials to test the demo if you don't have your own Reclaim app set up:</p>
+
+            <div class="creds-box">
+                <p><strong>Kaggle Login:</strong></p>
+                <code>Email: work.adithaydinesh@gmail.com</code>
+                <code>Password: @CHuNew2001</code>
+            </div>
+
+            <div class="note success">
+                <p><strong>Tip:</strong> These credentials are for testing the verification flow. In production, users will authenticate with their own accounts.</p>
+            </div>
+
+            <hr>
+
+            <h2 id="customization">Fully Customizable</h2>
+            <p>Both the UI and the iframe embedding are <strong>completely customizable</strong> to match your brand and use case.</p>
+
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h4>Custom UI</h4>
+                    <p>Style the verification cards, buttons, colors, and layout to match your design system</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Iframe Embedding</h4>
+                    <p>Embed the verification portal directly in your page with custom dimensions and styling</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Callbacks</h4>
+                    <p>Handle success and error events to update your UI and process proof data</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Multiple Providers</h4>
+                    <p>Verify data from Spotify, Kaggle, GitHub, Twitter, and 100+ other sources</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h2 id="quickstart">Quickstart</h2>
+            <p>Get started with the Reclaim Protocol in your application.</p>
+
+            <h3 id="import">Import the SDK</h3>
+            <pre><code><span class="kw">import</span> { ReclaimProofRequest } <span class="kw">from</span> <span class="str">'@reclaimprotocol/js-sdk'</span>;</code></pre>
+
+            <h3 id="init">Initialize with browser options</h3>
+            <pre><code><span class="kw">const</span> <span class="cn">reclaimProofRequest</span> = <span class="kw">await</span> ReclaimProofRequest.<span class="fn">init</span>(
+    <span class="str">'YOUR_APP_ID'</span>,
+    <span class="str">'YOUR_APP_SECRET'</span>,
+    <span class="str">'PROVIDER_ID'</span>,
+    {
+        <span class="cn">useAppClip</span>: <span class="kw">false</span>,
+        <span class="cn">customSharePageUrl</span>: <span class="str">'https://portal.reclaimprotocol.org/popcorn'</span>
+    }
+)</code></pre>
+
+            <ul>
+                <li><code>useAppClip: false</code> — Forces web-based verification</li>
+                <li><code>customSharePageUrl</code> — Routes to the web portal for in-browser verification</li>
+            </ul>
+
+            <h3 id="session">Start session before getting URL</h3>
+            <pre><code><span class="cm">// IMPORTANT: Start session first</span>
+<span class="kw">await</span> reclaimProofRequest.<span class="fn">startSession</span>({
+    <span class="fn">onSuccess</span>: (proofs) => {
+        console.<span class="fn">log</span>(<span class="str">'Verification successful'</span>, proofs)
+        <span class="cm">// Close iframe, display data</span>
+    },
+    <span class="fn">onError</span>: (error) => {
+        console.<span class="fn">error</span>(<span class="str">'Verification failed'</span>, error)
+        <span class="cm">// Close iframe, show error</span>
+    }
+})
+
+<span class="cm">// Then get the request URL</span>
+<span class="kw">const</span> <span class="cn">requestUrl</span> = <span class="kw">await</span> reclaimProofRequest.<span class="fn">getRequestUrl</span>()</code></pre>
+
+            <div class="note highlight">
+                <p><strong>Critical:</strong> Always call <code>startSession()</code> before <code>getRequestUrl()</code> to ensure callbacks work properly.</p>
+            </div>
+
+            <hr>
+
+            <h2 id="iframe">Iframe Integration</h2>
+            <p>Embed the verification flow directly in your page instead of opening a popup.</p>
+
+            <h3 id="iframe-setup">Create an iframe modal</h3>
+            <pre><code><span class="cm">// React example</span>
+<span class="kw">const</span> [<span class="cn">iframeUrl</span>, <span class="cn">setIframeUrl</span>] = <span class="fn">useState</span>(<span class="kw">null</span>)
+
+<span class="cm">// On connect button click</span>
+<span class="kw">const</span> <span class="fn">handleConnect</span> = <span class="kw">async</span> () => {
+    <span class="kw">const</span> request = <span class="kw">await</span> ReclaimProofRequest.<span class="fn">init</span>(...)
+
+    <span class="kw">await</span> request.<span class="fn">startSession</span>({
+        <span class="fn">onSuccess</span>: (proofs) => {
+            <span class="fn">setIframeUrl</span>(<span class="kw">null</span>)  <span class="cm">// Close iframe</span>
+            <span class="fn">handleProofs</span>(proofs)
+        },
+        <span class="fn">onError</span>: () => <span class="fn">setIframeUrl</span>(<span class="kw">null</span>)
+    })
+
+    <span class="kw">const</span> url = <span class="kw">await</span> request.<span class="fn">getRequestUrl</span>()
+    <span class="fn">setIframeUrl</span>(url)  <span class="cm">// Open iframe</span>
+}
+
+<span class="cm">// Render iframe when URL is set</span>
+{<span class="cn">iframeUrl</span> && (
+    &lt;<span class="kw">div</span> className=<span class="str">"iframe-modal"</span>&gt;
+        &lt;<span class="kw">iframe</span> src={<span class="cn">iframeUrl</span>} /&gt;
+    &lt;/<span class="kw">div</span>&gt;
+)}</code></pre>
+
+            <ul>
+                <li>The iframe loads the Reclaim verification portal embedded in your page</li>
+                <li>Callbacks fire via the SDK session — close the iframe on success/error</li>
+                <li>Style the modal and iframe container to match your design</li>
+            </ul>
+
+            <hr>
+
+            <h2 id="errors">Common Errors</h2>
+
+            <h3>Callbacks never fire</h3>
+            <p>Call <code>startSession()</code> <strong>before</strong> <code>getRequestUrl()</code>.</p>
+
+            <h3>Verification opens App Store</h3>
+            <p>Add <code>useAppClip: false</code> to the init options.</p>
+
+            <h3>Share URL redirects don't work</h3>
+            <p>Set <code>customSharePageUrl: 'https://portal.reclaimprotocol.org/popcorn'</code></p>
+
+            <hr>
+
+            <h2 id="resources">Resources</h2>
+            <ul>
+                <li><a href="https://docs.reclaimprotocol.org" target="_blank">Reclaim Protocol Documentation</a></li>
+                <li><a href="https://dev.reclaimprotocol.org" target="_blank">Developer Portal — Get APP_ID & APP_SECRET</a></li>
+                <li><a href="https://dev.reclaimprotocol.org/explore" target="_blank">Explore Available Providers</a></li>
+                <li><a href="https://github.com/reclaimprotocol/reclaim-demo-website-v3" target="_blank">Reference Implementation</a></li>
+                <li><a href="https://github.com/RealAdii/soundgraph-music-discovery" target="_blank">SoundGraph Demo Source Code</a></li>
+            </ul>
+
+            <hr>
+
+            <p style="color: var(--text-muted); font-size: 13px; margin-top: 48px;">
+                WTR · <a href="https://docs.reclaimprotocol.org">Reclaim Docs</a> · <a href="https://realadii.github.io/soundgraph-music-discovery/">Live Demo</a>
+            </p>
+        </main>
+
+        <aside class="sidebar">
+            <div class="sidebar-title">On this page</div>
+            <ul class="sidebar-nav">
+                <li><a href="#test-creds">Test Credentials</a></li>
+                <li><a href="#customization">Fully Customizable</a></li>
+                <li><a href="#quickstart">Quickstart</a></li>
+                <ul class="sub">
+                    <li><a href="#import">Import the SDK</a></li>
+                    <li><a href="#init">Initialize with options</a></li>
+                    <li><a href="#session">Start session</a></li>
+                </ul>
+                <li><a href="#iframe">Iframe Integration</a></li>
+                <ul class="sub">
+                    <li><a href="#iframe-setup">Create iframe modal</a></li>
+                </ul>
+                <li><a href="#errors">Common Errors</a></li>
+                <li><a href="#resources">Resources</a></li>
+            </ul>
+        </aside>
+    </div>
+</body>
+</html>
